@@ -775,7 +775,7 @@
 
       if (waitlistResult === "joined") {
         waitlistStatus.dataset.state = "success";
-        waitlistStatus.textContent = "You're on the list — we'll be in touch.";
+        waitlistStatus.textContent = "You're on the list — no confirmation email is required.";
       } else if (waitlistResult === "error") {
         waitlistStatus.dataset.state = "error";
         waitlistStatus.textContent = "We couldn't add you just now. Please try again in a moment.";
@@ -813,8 +813,8 @@
           waitlistForm.reset();
           waitlistStatus.dataset.state = "success";
           waitlistStatus.textContent = result.alreadySubscribed
-            ? "You're already on the list — we'll be in touch."
-            : "You're on the list — we'll be in touch.";
+            ? "You're already on the list — no confirmation email is required."
+            : "You're on the list — no confirmation email is required.";
           waitlistButton.textContent = result.alreadySubscribed ? "Already joined" : "You're on the list";
           waitlistButton.dataset.state = "complete";
         } catch {
