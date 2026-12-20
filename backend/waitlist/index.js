@@ -98,7 +98,7 @@ function createWaitlistHandler(firestoreClient) {
         if (existing.exists) {
           transaction.update(document, {
             consent: true,
-            consentTextVersion: "2026-12-20",
+            consentTextVersion: "2026-12-20-v2",
             status: "active",
             updatedAt: FieldValue.serverTimestamp(),
           });
@@ -106,7 +106,7 @@ function createWaitlistHandler(firestoreClient) {
           transaction.create(document, {
             email,
             consent: true,
-            consentTextVersion: "2026-12-20",
+            consentTextVersion: "2026-12-20-v2",
             createdAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
             source: "xaimly-coming-soon",

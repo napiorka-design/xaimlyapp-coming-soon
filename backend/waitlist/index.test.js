@@ -142,6 +142,7 @@ test("normalizes and stores a new signup", async () => {
   assert.equal(response.statusCode, 200);
   assert.deepEqual(response.payload, { success: true, alreadySubscribed: false });
   assert.equal(database.data.email, "person@example.com");
+  assert.equal(database.data.consentTextVersion, "2026-12-20-v2");
   assert.equal(database.data.status, "active");
   assert.equal(database.data.source, "xaimly-coming-soon");
 });
