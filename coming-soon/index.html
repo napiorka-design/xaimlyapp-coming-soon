@@ -31,6 +31,10 @@
         min-height: 100%;
       }
 
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
         margin: 0;
         font-family:
@@ -197,6 +201,139 @@
         color: var(--muted);
         font-size: clamp(1.08rem, 2.1vw, 1.45rem);
         line-height: 1.55;
+      }
+
+      .waitlist {
+        max-width: 680px;
+        margin-top: 32px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        background: rgba(5, 6, 13, 0.48);
+        backdrop-filter: blur(18px);
+        box-shadow: 0 18px 60px rgba(5, 6, 13, 0.28);
+      }
+
+      .waitlist-title {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 0.94rem;
+        font-weight: 850;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+      }
+
+      .email-input {
+        min-width: 0;
+        min-height: 52px;
+        padding: 13px 15px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 0;
+        font: inherit;
+        outline: none;
+        transition:
+          border-color 180ms ease,
+          box-shadow 180ms ease,
+          background 180ms ease;
+      }
+
+      .email-input::placeholder {
+        color: rgba(247, 251, 255, 0.5);
+      }
+
+      .email-input:focus {
+        border-color: var(--aqua);
+        background: rgba(21, 245, 209, 0.08);
+        box-shadow: 0 0 0 3px rgba(21, 245, 209, 0.15);
+      }
+
+      .waitlist-button {
+        min-height: 52px;
+        padding: 13px 20px;
+        color: #05060d;
+        background: var(--aqua);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font: inherit;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 0 28px rgba(21, 245, 209, 0.3);
+        transition:
+          transform 180ms ease,
+          box-shadow 180ms ease,
+          opacity 180ms ease;
+      }
+
+      .waitlist-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 0 38px rgba(21, 245, 209, 0.5);
+      }
+
+      .waitlist-button:focus-visible,
+      .contact-top:focus-visible,
+      .button:focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 3px;
+      }
+
+      .waitlist-button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .waitlist-button[data-state="complete"] {
+        cursor: default;
+        opacity: 1;
+      }
+
+      .consent {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: start;
+        gap: 9px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        line-height: 1.45;
+      }
+
+      .consent input {
+        width: 16px;
+        height: 16px;
+        margin: 1px 0 0;
+        accent-color: var(--aqua);
+      }
+
+      .form-status {
+        min-height: 1.4em;
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+        line-height: 1.4;
+      }
+
+      .form-status:empty {
+        display: none;
+      }
+
+      .form-status[data-state="success"] {
+        color: var(--aqua);
+      }
+
+      .form-status[data-state="error"] {
+        color: #ff8bea;
+      }
+
+      .honeypot {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
       }
 
       .actions {
@@ -499,6 +636,14 @@
           display: grid;
         }
 
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+
+        .waitlist-button {
+          width: 100%;
+        }
+
         h1 {
           font-size: clamp(3.1rem, 18vw, 4.8rem);
         }
@@ -518,7 +663,7 @@
             </span>
             <span>xaimly.app</span>
           </div>
-          <span class="contact-top">Launch updates soon</span>
+          <a class="contact-top" href="#waitlist">Join the waitlist</a>
         </header>
 
         <main>
@@ -531,14 +676,43 @@
             <p class="intro">
               xaimly.app is warming up in the lab: fast AI workflows, clean automation, and sharp digital tools for people who build.
             </p>
+
+            <form
+              class="waitlist"
+              id="waitlist"
+              action="https://europe-west1-taskpossible-1fef9.cloudfunctions.net/joinComingSoonWaitlist"
+              method="post"
+            >
+              <label class="waitlist-title" for="waitlist-email">Be first to know when we launch.</label>
+              <div class="form-row">
+                <input
+                  class="email-input"
+                  id="waitlist-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  aria-describedby="waitlist-consent waitlist-status"
+                  required
+                />
+                <button class="waitlist-button" type="submit">Join the waitlist</button>
+              </div>
+
+              <label class="consent" id="waitlist-consent">
+                <input name="consent" type="checkbox" value="true" required />
+                <span>I agree to receive occasional launch and product updates from xaimly.app. I can unsubscribe at any time.</span>
+              </label>
+
+              <div class="honeypot" aria-hidden="true">
+                <label for="company-website">Leave this field empty</label>
+                <input id="company-website" name="companyWebsite" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <p class="form-status" id="waitlist-status" role="status" aria-live="polite"></p>
+            </form>
+
             <div class="actions" aria-label="Launch links">
-              <span class="button">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.8" />
-                  <path d="M4.5 7l7.5 6 7.5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                Updates soon
-              </span>
               <a class="button secondary" href="https://xaimly.app" aria-label="xaimly.app domain">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
@@ -588,5 +762,68 @@
         </div>
       </div>
     </div>
+
+    <script>
+      const waitlistForm = document.querySelector("#waitlist");
+      const waitlistStatus = document.querySelector("#waitlist-status");
+      const waitlistButton = waitlistForm.querySelector("button[type='submit']");
+      const waitlistEmail = document.querySelector("#waitlist-email");
+      const waitlistConsent = waitlistForm.querySelector("input[name='consent']");
+      const waitlistHoneypot = document.querySelector("#company-website");
+
+      const waitlistResult = new URLSearchParams(window.location.search).get("waitlist");
+
+      if (waitlistResult === "joined") {
+        waitlistStatus.dataset.state = "success";
+        waitlistStatus.textContent = "You're on the list — we'll be in touch.";
+      } else if (waitlistResult === "error") {
+        waitlistStatus.dataset.state = "error";
+        waitlistStatus.textContent = "We couldn't add you just now. Please try again in a moment.";
+      }
+
+      waitlistForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        delete waitlistButton.dataset.state;
+        waitlistButton.disabled = true;
+        waitlistButton.textContent = "Joining...";
+        waitlistStatus.dataset.state = "pending";
+        waitlistStatus.textContent = "Adding you to the list...";
+
+        try {
+          const response = await fetch(waitlistForm.action, {
+            method: "POST",
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: waitlistEmail.value,
+              consent: waitlistConsent.checked,
+              companyWebsite: waitlistHoneypot.value,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok || result.success === false || result.success === "false") {
+            throw new Error("The waitlist service returned an error.");
+          }
+
+          waitlistForm.reset();
+          waitlistStatus.dataset.state = "success";
+          waitlistStatus.textContent = result.alreadySubscribed
+            ? "You're already on the list — we'll be in touch."
+            : "You're on the list — we'll be in touch.";
+          waitlistButton.textContent = result.alreadySubscribed ? "Already joined" : "You're on the list";
+          waitlistButton.dataset.state = "complete";
+        } catch {
+          waitlistStatus.dataset.state = "error";
+          waitlistStatus.textContent = "We couldn't add you just now. Please try again in a moment.";
+          waitlistButton.disabled = false;
+          waitlistButton.textContent = "Join the waitlist";
+        }
+      });
+    </script>
   </body>
 </html>

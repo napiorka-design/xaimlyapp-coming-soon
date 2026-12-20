@@ -1,0 +1,17 @@
+{
+  "name": "xaimly-coming-soon-waitlist",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "start": "functions-framework --target=joinComingSoonWaitlist",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "9.4.1",
+    "@google-cloud/functions-framework": "5.0.5"
+  }
+}
