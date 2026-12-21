@@ -336,6 +336,99 @@
         overflow: hidden;
       }
 
+      .analytics-settings {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 5;
+        padding: 9px 11px;
+        color: var(--muted);
+        background: rgba(5, 6, 13, 0.82);
+        border: 1px solid var(--line);
+        font: inherit;
+        font-size: 0.72rem;
+        cursor: pointer;
+        backdrop-filter: blur(14px);
+      }
+
+      .analytics-settings:hover,
+      .analytics-settings:focus-visible {
+        color: var(--text);
+        border-color: rgba(21, 245, 209, 0.7);
+      }
+
+      .analytics-consent {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        z-index: 20;
+        width: min(720px, calc(100% - 36px));
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 22px;
+        padding: 20px;
+        color: var(--text);
+        background: rgba(5, 6, 13, 0.96);
+        border: 1px solid rgba(21, 245, 209, 0.46);
+        box-shadow:
+          0 24px 80px rgba(0, 0, 0, 0.54),
+          0 0 30px rgba(21, 245, 209, 0.12);
+        backdrop-filter: blur(22px);
+        transform: translateX(-50%);
+      }
+
+      .analytics-consent[hidden],
+      .analytics-settings[hidden] {
+        display: none;
+      }
+
+      .analytics-consent h2 {
+        margin: 0 0 7px;
+        font-size: 1rem;
+      }
+
+      .analytics-consent p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      .analytics-consent a {
+        color: var(--aqua);
+      }
+
+      .analytics-consent-actions {
+        display: flex;
+        gap: 9px;
+      }
+
+      .consent-choice {
+        min-height: 42px;
+        padding: 10px 13px;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--line);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .consent-choice.allow {
+        color: #05060d;
+        background: var(--aqua);
+        border-color: var(--aqua);
+      }
+
+      .consent-choice:hover,
+      .consent-choice:focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 2px;
+      }
+
       .actions {
         display: flex;
         flex-wrap: wrap;
@@ -647,6 +740,16 @@
         h1 {
           font-size: clamp(3.1rem, 18vw, 4.8rem);
         }
+
+        .analytics-consent {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+
+        .analytics-consent-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
       }
     </style>
   </head>
@@ -763,7 +866,145 @@
       </div>
     </div>
 
+    <button class="analytics-settings" id="analytics-settings" type="button" hidden>Analytics settings</button>
+
+    <section
+      class="analytics-consent"
+      id="analytics-consent"
+      role="dialog"
+      aria-labelledby="analytics-consent-title"
+      aria-describedby="analytics-consent-description"
+      hidden
+    >
+      <div>
+        <h2 id="analytics-consent-title">Help us improve xaimly.app</h2>
+        <p id="analytics-consent-description">
+          We use Google Analytics to count visits and understand how this page is used. Analytics loads only if you allow it.
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses data</a>.
+        </p>
+      </div>
+      <div class="analytics-consent-actions">
+        <button class="consent-choice" type="button" data-analytics-consent="denied">No thanks</button>
+        <button class="consent-choice allow" type="button" data-analytics-consent="granted">Allow analytics</button>
+      </div>
+    </section>
+
     <script>
+      const analyticsMeasurementId = "G-XEHPKC7L2G";
+      const analyticsConsentKey = "xaimly.analyticsConsent";
+      const analyticsConsent = document.querySelector("#analytics-consent");
+      const analyticsSettings = document.querySelector("#analytics-settings");
+      const analyticsChoices = document.querySelectorAll("[data-analytics-consent]");
+      let analyticsLoaded = false;
+
+      function loadAnalytics() {
+        if (analyticsLoaded) {
+          return;
+        }
+
+        analyticsLoaded = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function gtag() {
+          window.dataLayer.push(arguments);
+        };
+
+        window.gtag("consent", "default", {
+          ad_personalization: "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          analytics_storage: "granted",
+        });
+        window.gtag("js", new Date());
+        window.gtag("config", analyticsMeasurementId, {
+          allow_ad_personalization_signals: false,
+          allow_google_signals: false,
+        });
+
+        const analyticsScript = document.createElement("script");
+        analyticsScript.async = true;
+        analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsMeasurementId}`;
+        document.head.append(analyticsScript);
+      }
+
+      function clearAnalyticsCookies() {
+        document.cookie.split(";").forEach((cookie) => {
+          const name = cookie.split("=")[0].trim();
+
+          if (!name.startsWith("_ga")) {
+            return;
+          }
+
+          document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
+          document.cookie = `${name}=; Max-Age=0; path=/; domain=.xaimly.app; SameSite=Lax`;
+        });
+      }
+
+      function trackAnalyticsEvent(name, parameters = {}) {
+        if (analyticsLoaded && typeof window.gtag === "function") {
+          window.gtag("event", name, parameters);
+        }
+      }
+
+      function closeAnalyticsConsent() {
+        analyticsConsent.hidden = true;
+        analyticsSettings.hidden = false;
+      }
+
+      function getStoredAnalyticsConsent() {
+        try {
+          return window.localStorage.getItem(analyticsConsentKey);
+        } catch {
+          return null;
+        }
+      }
+
+      function storeAnalyticsConsent(decision) {
+        try {
+          window.localStorage.setItem(analyticsConsentKey, decision);
+        } catch {
+          // The choice still applies for the current page if storage is unavailable.
+        }
+      }
+
+      const storedAnalyticsConsent = getStoredAnalyticsConsent();
+
+      if (storedAnalyticsConsent === "granted") {
+        loadAnalytics();
+        analyticsSettings.hidden = false;
+      } else if (storedAnalyticsConsent === "denied") {
+        analyticsSettings.hidden = false;
+      } else {
+        analyticsConsent.hidden = false;
+      }
+
+      analyticsChoices.forEach((choice) => {
+        choice.addEventListener("click", () => {
+          const decision = choice.dataset.analyticsConsent;
+          storeAnalyticsConsent(decision);
+
+          if (decision === "granted") {
+            loadAnalytics();
+            closeAnalyticsConsent();
+            return;
+          }
+
+          if (analyticsLoaded) {
+            window.gtag("consent", "update", { analytics_storage: "denied" });
+            clearAnalyticsCookies();
+            window.location.reload();
+            return;
+          }
+
+          closeAnalyticsConsent();
+        });
+      });
+
+      analyticsSettings.addEventListener("click", () => {
+        analyticsSettings.hidden = true;
+        analyticsConsent.hidden = false;
+        analyticsConsent.querySelector("button").focus();
+      });
+
       const waitlistForm = document.querySelector("#waitlist");
       const waitlistStatus = document.querySelector("#waitlist-status");
       const waitlistButton = waitlistForm.querySelector("button[type='submit']");
@@ -817,6 +1058,10 @@
             : "You're on the list — no confirmation email is required.";
           waitlistButton.textContent = result.alreadySubscribed ? "Already joined" : "You're on the list";
           waitlistButton.dataset.state = "complete";
+
+          if (!result.alreadySubscribed) {
+            trackAnalyticsEvent("sign_up", { method: "coming_soon_waitlist" });
+          }
         } catch {
           waitlistStatus.dataset.state = "error";
           waitlistStatus.textContent = "We couldn't add you just now. Please try again in a moment.";
