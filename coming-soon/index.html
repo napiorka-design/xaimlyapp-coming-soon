@@ -126,6 +126,7 @@
       }
 
       .contact-top {
+        flex: none;
         color: var(--text);
         text-decoration: none;
         font-size: 0.94rem;
@@ -437,29 +438,105 @@
       }
 
       .launch-track {
-        display: grid;
-        gap: 8px;
-        width: min(100%, 380px);
-        margin-top: 22px;
-      }
-
-      .launch-track h2 {
-        margin: 0;
-        color: var(--text);
-        font-size: 1rem;
-        line-height: 1.4;
+        width: min(100%, 278px);
+        min-width: 0;
+        border: 1px solid var(--line);
+        background: var(--panel);
       }
 
       .launch-track audio {
         display: block;
         width: 100%;
-        height: 44px;
-        color-scheme: dark;
+        height: 50px;
       }
 
-      .launch-track audio:focus-visible {
-        outline: 2px solid var(--aqua);
-        outline-offset: 3px;
+      .launch-track audio[hidden] {
+        display: none;
+      }
+
+      .track-controls:not([hidden]) {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        align-items: center;
+        gap: 8px;
+        min-height: 50px;
+      }
+
+      .track-main {
+        display: grid;
+        grid-template-rows: 20px 24px;
+        min-width: 0;
+      }
+
+      .track-title {
+        align-self: end;
+        font-size: 0.84rem;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      .track-button {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .track-button[data-action="play"] {
+        color: var(--aqua);
+      }
+
+      .track-button:hover:not(:disabled) {
+        background: rgba(21, 245, 209, 0.12);
+        color: var(--aqua);
+      }
+
+      .track-button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .track-button svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .track-button .track-icon-active,
+      .track-button[data-active] .track-icon-idle {
+        display: none;
+      }
+
+      .track-button[data-active] .track-icon-active {
+        display: block;
+      }
+
+      .track-seek {
+        width: 100%;
+        height: 24px;
+        margin: 0;
+        accent-color: var(--aqua);
+      }
+
+      .track-button:focus-visible,
+      .track-seek:focus-visible {
+        outline: 2px solid var(--sun);
+        outline-offset: -2px;
+      }
+
+      .track-status {
+        margin: 0;
+        padding: 0 8px 8px;
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      .track-status:empty {
+        display: none;
       }
 
       .button {
@@ -716,10 +793,6 @@
           gap: 28px;
         }
 
-        header {
-          align-items: flex-start;
-        }
-
         main {
           min-height: auto;
           grid-template-columns: 1fr;
@@ -743,10 +816,22 @@
 
       @media (max-width: 520px) {
         header {
-          flex-direction: column;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 14px 10px;
         }
 
-        .contact-top,
+        .contact-top {
+          grid-column: 2;
+          grid-row: 1;
+          padding-inline: 10px;
+        }
+
+        .launch-track {
+          grid-column: 1 / -1;
+          width: 100%;
+        }
+
         .button {
           width: 100%;
         }
@@ -791,6 +876,36 @@
               </svg>
             </span>
             <span>xaimly.app</span>
+          </div>
+          <div class="launch-track" role="group" aria-label="Night Signals">
+            <audio id="launch-audio" controls autoplay preload="auto" aria-label="Night Signals">
+              <source src="./media/night-signals.mp3" type="audio/mpeg" />
+            </audio>
+            <div class="track-controls" id="track-controls" hidden>
+              <button class="track-button" id="track-play" data-action="play" type="button" aria-label="Play Night Signals" title="Play">
+                <svg class="track-icon-idle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14a1 1 0 0 0 1.54.84l10-7a1 1 0 0 0 0-1.68l-10-7A1 1 0 0 0 8 5.14Z" />
+                </svg>
+                <svg class="track-icon-active" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="5" y="4" width="5" height="16" rx="1" />
+                  <rect x="14" y="4" width="5" height="16" rx="1" />
+                </svg>
+              </button>
+              <div class="track-main">
+                <span class="track-title">Night Signals</span>
+                <input class="track-seek" id="track-seek" type="range" min="0" max="1" value="0" step="1" aria-label="Playback position" disabled />
+              </div>
+              <button class="track-button" id="track-mute" type="button" aria-label="Mute Night Signals" title="Mute">
+                <svg class="track-icon-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                  <path d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13" />
+                </svg>
+                <svg class="track-icon-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 6 6m0-6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <p class="track-status" id="track-status" role="status"></p>
           </div>
           <a class="contact-top" href="#waitlist">Join the waitlist</a>
         </header>
@@ -840,13 +955,6 @@
 
               <p class="form-status" id="waitlist-status" role="status" aria-live="polite"></p>
             </form>
-
-            <section class="launch-track" aria-labelledby="launch-track-title">
-              <h2 id="launch-track-title">Night Signals</h2>
-              <audio controls autoplay preload="auto" aria-labelledby="launch-track-title">
-                <source src="./media/night-signals.mp3" type="audio/mpeg" />
-              </audio>
-            </section>
 
             <div class="actions" aria-label="Launch links">
               <a class="button secondary" href="https://xaimly.app" aria-label="xaimly.app domain">
@@ -923,6 +1031,79 @@
     </section>
 
     <script>
+      const launchAudio = document.querySelector("#launch-audio");
+      const trackControls = document.querySelector("#track-controls");
+      const trackPlay = document.querySelector("#track-play");
+      const trackMute = document.querySelector("#track-mute");
+      const trackSeek = document.querySelector("#track-seek");
+      const trackStatus = document.querySelector("#track-status");
+
+      function syncTrackControls() {
+        const playing = !launchAudio.paused && !launchAudio.ended;
+        const muted = launchAudio.muted;
+        trackPlay.toggleAttribute("data-active", playing);
+        trackPlay.title = playing ? "Pause" : "Play";
+        trackPlay.setAttribute("aria-label", trackPlay.title + " Night Signals");
+        trackMute.toggleAttribute("data-active", muted);
+        trackMute.title = muted ? "Unmute" : "Mute";
+        trackMute.setAttribute("aria-label", trackMute.title + " Night Signals");
+      }
+
+      function syncTrackPosition() {
+        const duration = launchAudio.duration;
+        if (!Number.isFinite(duration) || duration <= 0 || trackPlay.disabled) return;
+        const seconds = Math.floor(launchAudio.currentTime);
+        trackSeek.max = String(Math.ceil(duration));
+        trackSeek.value = launchAudio.ended ? trackSeek.max : String(seconds);
+        trackSeek.disabled = false;
+        trackSeek.setAttribute("aria-valuetext", `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`);
+      }
+
+      function showTrackError() {
+        trackStatus.textContent = "Night Signals could not load.";
+        trackPlay.disabled = true;
+        trackMute.disabled = true;
+        trackSeek.disabled = true;
+      }
+
+      trackPlay.addEventListener("click", async () => {
+        if (!launchAudio.paused && !launchAudio.ended) {
+          launchAudio.pause();
+          return;
+        }
+        try {
+          await launchAudio.play();
+        } catch (error) {
+          if (!trackPlay.disabled && error.name !== "AbortError") {
+            trackStatus.textContent = "Playback could not start. Try Play again.";
+          }
+        }
+      });
+      trackMute.addEventListener("click", () => {
+        launchAudio.muted = !launchAudio.muted;
+      });
+      trackSeek.addEventListener("input", () => {
+        launchAudio.currentTime = Math.min(trackSeek.valueAsNumber, launchAudio.duration);
+        syncTrackPosition();
+      });
+      for (const event of ["play", "pause", "ended", "volumechange"]) {
+        launchAudio.addEventListener(event, syncTrackControls);
+      }
+      launchAudio.addEventListener("playing", () => {
+        trackStatus.textContent = "";
+      });
+      for (const event of ["loadedmetadata", "timeupdate", "ended"]) {
+        launchAudio.addEventListener(event, syncTrackPosition);
+      }
+      launchAudio.addEventListener("error", showTrackError);
+      launchAudio.querySelector("source").addEventListener("error", showTrackError);
+      syncTrackControls();
+      syncTrackPosition();
+      if (launchAudio.error) showTrackError();
+      trackControls.hidden = false;
+      launchAudio.controls = false;
+      launchAudio.hidden = true;
+
       const analyticsMeasurementId = "G-XEHPKC7L2G";
       const analyticsConsentKey = "xaimly.analyticsConsent";
       const analyticsConsent = document.querySelector("#analytics-consent");
